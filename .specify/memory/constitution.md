@@ -1,50 +1,97 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+Version change: template (unratified) -> 1.0.0
+Modified principles: None; initial project-specific principles established.
+Added sections: Technical and Scope Constraints; Development Workflow and Quality Gates.
+Removed sections: None.
+Follow-up TODOs: None.
+-->
+
+# RSS Feed Reader Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Security Is a Release Requirement
+Never commit credentials, secrets, or private configuration. Do not log full
+user-supplied feed URLs, which may contain sensitive query parameters. The MVP
+must not fetch or parse feeds. Before adding feed fetching, define and test an
+outbound URL and redirect policy that blocks loopback, private, link-local, and
+cloud metadata destinations; restrict schemes to HTTP and HTTPS; and bound
+request time and response size. Render feed content as text unless a separately
+reviewed sanitization approach is implemented.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Maintain Clear Responsibilities
+Keep subscription API and data management in the ASP.NET Core Web API, and
+subscription interaction and presentation in the Blazor WebAssembly frontend.
+Keep configuration outside source code where the environment can vary, and
+document configuration that must agree across projects, including API URLs,
+ports, and CORS origins. Add abstractions only when they clarify a real
+responsibility or support a required behavior.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Verify Behavior and Build Quality
+For changes to subscription behavior, provide focused tests for adding a
+subscription and returning the updated list at the affected API or UI boundary.
+Before considering a change complete, build the affected projects and run
+relevant tests. Resolve build failures, test failures, and runtime errors caused
+by the change; do not treat a successful build alone as proof of correct
+behavior.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Deliver the Agreed MVP Before Extensions
+The MVP supports adding a feed URL and displaying the subscription list. Keep
+MVP subscriptions in memory. Do not add feed fetching, parsing, URL validation,
+persistence, removal, or background polling to MVP work; those are deferred
+unless the scope is explicitly amended. Keep the interface simple and implement
+only behavior required by the agreed scope.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Keep the Application Runnable and Cross-Platform
+The solution must remain buildable and runnable on Windows, macOS, and Linux
+using the selected ASP.NET Core Web API and Blazor WebAssembly stack. Keep
+frontend and backend launch configuration, API base URL, and CORS origins
+consistent. When initializing from framework templates, remove demo pages and
+navigation that conflict with application routes, and verify that only one page
+owns each route.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Technical and Scope Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- The backend is an ASP.NET Core Web API; the frontend is a Blazor WebAssembly
+  application.
+- The MVP exposes operations to add subscriptions and retrieve the
+  subscription list, using in-memory storage.
+- Feed retrieval and item display belong to a separately scoped Extended-MVP.
+  That phase may add manual refresh and basic error messages, but not background
+  polling unless separately approved.
+- Keep local frontend/backend ports, the configured API base URL, and allowed
+  CORS origins aligned. Do not hardcode environment-specific API endpoints in
+  application logic.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Development Workflow and Quality Gates
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Use the stakeholder documents and approved specification to determine scope;
+  resolve conflicts by clarifying the requirements rather than silently
+  expanding the MVP.
+- For each change, verify the affected project builds and run its relevant
+  tests. Exercise the user-visible add-and-list flow when changing that flow.
+- Before UI feature work based on a framework template, remove conflicting
+  demo pages and links, verify route uniqueness, and run a clean build.
+- Before testing locally, verify that both applications start, the frontend
+  targets the running API, CORS allows the frontend origin, and the browser
+  reports no connection errors.
+- Review changes for exposed secrets, scope creep, unnecessary complexity, and
+  mismatched ports or origins.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution governs project specifications, plans, implementation, and
+reviews. Amend it when project scope or engineering constraints change; record
+the rationale and update affected specifications or plans in the corresponding
+workflow. Constitution changes require review against the stakeholder goals
+before they are treated as approved project policy.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Use semantic versioning for this document: MAJOR for incompatible changes to
+governance or existing principles, MINOR for new principles or materially
+expanded requirements, and PATCH for clarifications that do not change intent.
+Every implementation review must check relevant changes against these
+principles and quality gates. Any exception must be explicit, justified, and
+approved with the change.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
