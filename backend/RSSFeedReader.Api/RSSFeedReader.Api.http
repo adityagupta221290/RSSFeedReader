@@ -1,0 +1,22 @@
+@RSSFeedReader.Api_HostAddress = http://localhost:5151
+
+GET {{RSSFeedReader.Api_HostAddress}}/api/subscriptions
+Accept: application/json
+
+###
+
+POST {{RSSFeedReader.Api_HostAddress}}/api/subscriptions
+Content-Type: application/json
+
+{
+  "url": "https://example.com/feed.xml"
+}
+
+###
+
+POST {{RSSFeedReader.Api_HostAddress}}/api/subscriptions
+Content-Type: application/json
+
+{
+  "url": " "
+}

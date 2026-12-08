@@ -1,0 +1,121 @@
+@page "/"
+@using System.Text.Json
+@inject HttpClient Http
+
+<PageTitle>Subscriptions</PageTitle>
+
+<h1>Subscriptions</h1>
+
+<form @onsubmit="AddSubscriptionAsync" @onsubmit:preventDefault>
+    <label for="feed-url">Feed URL</label>
+    <div class="input-group mb-3">
+        <input id="feed-url"
+               class="form-control"
+               type="text"
+               @bind="feedUrl"
+               @bind:event="oninput"
+               aria-describedby="feed-url-help" />
+        <button class="btn btn-primary" type="submit">Add subscription</button>
+    </div>
+</form>
+
+<p id="feed-url-help">Enter a feed URL to add it to your subscription list.</p>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p role="alert" class="text-danger">@errorMessage</p>
+}
+
+@if (isLoading)
+{
+    <p>Loading subscriptions…</p>
+}
+else if (hasLoadedSubscriptions)
+{
+    @if (subscriptions.Count == 0)
+    {
+        <p>No subscriptions yet.</p>
+    }
+    else
+    {
+        <ul aria-label="Subscriptions">
+            @foreach (var subscription in subscriptions)
+            {
+                <li>@subscription</li>
+            }
+        </ul>
+    }
+}
+
+@code {
+    private string feedUrl = string.Empty;
+    private List<string> subscriptions = [];
+    private string? errorMessage;
+    private bool isLoading = true;
+    private bool hasLoadedSubscriptions;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSubscriptionsAsync();
+    }
+
+    private async Task AddSubscriptionAsync()
+    {
+        if (string.IsNullOrWhiteSpace(feedUrl))
+        {
+            errorMessage = "Enter a non-empty feed URL.";
+            return;
+        }
+
+        errorMessage = null;
+        try
+        {
+            using var response = await Http.PostAsJsonAsync(
+                "subscriptions",
+                new { url = feedUrl });
+
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            {
+                errorMessage = "The subscription value was not accepted.";
+                return;
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                errorMessage = $"The subscription service returned {(int)response.StatusCode}.";
+                return;
+            }
+
+            feedUrl = string.Empty;
+            await LoadSubscriptionsAsync();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Unable to reach the subscription service. Check that the API is running.";
+        }
+    }
+
+    private async Task LoadSubscriptionsAsync()
+    {
+        try
+        {
+            var result = await Http.GetFromJsonAsync<List<string>>("subscriptions");
+            subscriptions = result
+                ?? throw new JsonException("The subscription service returned no list.");
+            errorMessage = null;
+            hasLoadedSubscriptions = true;
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Unable to reach the subscription service. Check that the API is running.";
+        }
+        catch (JsonException)
+        {
+            errorMessage = "The subscription service returned an invalid response.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}
